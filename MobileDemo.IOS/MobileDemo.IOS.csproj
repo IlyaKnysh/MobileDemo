@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MobileDemo.Core\MobileDemo.Core.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <SeleniumVersion>4.35.0</SeleniumVersion>
+    <AppiumVersion>8.0.1</AppiumVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Appium.WebDriver" Version="$(AppiumVersion)" />
+    <PackageReference Include="Selenium.Support" Version="$(SeleniumVersion)" />
+    <PackageReference Include="Selenium.WebDriver" Version="$(SeleniumVersion)" />
+  </ItemGroup>
+</Project>
