@@ -266,13 +266,19 @@ namespace MobileDemo.Tests
                 if (driver is ITakesScreenshot takesScreenshot)
                 {
                     var screenshot = takesScreenshot.GetScreenshot();
-                    var fileName = $"{prefix}_{DateTime.Now:yyyyMMddHHmmss}.png";
                     
-                    var screenshotDir = Path.Combine(TestContext.CurrentContext.TestDirectory, "Screenshots");
+                    // Sanitize filename - remove invalid characters for Windows
+                    var sanitizedPrefix = SanitizeFileName(prefix);
+                    var fileName = $"{sanitizedPrefix}_{DateTime.Now:yyyyMMddHHmmss}.png";
+                    
+                    // Save screenshots in TestReports/Screenshots folder (same parent as HTML report)
+                    var reportBaseDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "TestReports");
+                    var screenshotDir = Path.Combine(reportBaseDir, "Screenshots");
                     Directory.CreateDirectory(screenshotDir);
                     
                     var screenshotPath = Path.Combine(screenshotDir, fileName);
                     screenshot.SaveAsFile(screenshotPath);
+                    
                     TestContext.AddTestAttachment(screenshotPath, $"Screenshot: {prefix}");
                     Logger.Info($"Screenshot saved: {screenshotPath}");
                     
@@ -285,6 +291,18 @@ namespace MobileDemo.Tests
             }
             
             return null;
+        }
+
+        private string SanitizeFileName(string fileName)
+        {
+            // Remove or replace invalid filename characters
+            var invalidChars = Path.GetInvalidFileNameChars();
+            var sanitized = string.Join("_", fileName.Split(invalidChars, StringSplitOptions.RemoveEmptyEntries));
+            
+            // Also replace some problematic characters that might not be in the invalid list
+            sanitized = sanitized.Replace("\"", "").Replace("(", "_").Replace(")", "_").Replace(",", "_");
+            
+            return sanitized;
         }
 
         private async Task ResetAppStateAsync()

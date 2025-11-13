@@ -111,8 +111,17 @@ namespace MobileDemo.Core.Reporting
         {
             if (System.IO.File.Exists(screenshotPath))
             {
-                GetNode().AddScreenCaptureFromPath(screenshotPath, title);
-                Logger.Info($"Screenshot attached: {title}");
+                // Convert to relative path for HTML report
+                // Screenshots are in TestReports/Screenshots/, report is in TestReports/
+                var fileName = System.IO.Path.GetFileName(screenshotPath);
+                var relativePath = $"Screenshots/{fileName}";
+                
+                GetNode().AddScreenCaptureFromPath(relativePath, title);
+                Logger.Info($"Screenshot attached: {title} (Path: {relativePath})");
+            }
+            else
+            {
+                Logger.Warning($"Screenshot file not found: {screenshotPath}");
             }
         }
 
